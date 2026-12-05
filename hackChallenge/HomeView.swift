@@ -65,6 +65,7 @@ struct HomeView: View {
                     .padding(.top, 240)
             }
             Spacer()
+//            WeekCheckBar(completed: weekCompleted, todayIndex: todayIndex)
         }
         .background(Color(UIColor.hack.background))
     }

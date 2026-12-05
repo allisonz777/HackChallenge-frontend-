@@ -34,11 +34,11 @@ struct ContentView: View {
                     Image(uiImage: createTabIcon(systemName: "house", isSelected: selectedTab == 0))
                     Text("Home")
                 }
-            MapView()
+            PomodoroView()
                 .tag(1)
                 .tabItem {
-                    Image(uiImage: createTabIcon(systemName: "map", isSelected: selectedTab == 1))
-                    Text("Map")
+                    Image(uiImage: createTabIcon(systemName: "timer", isSelected: selectedTab == 1))
+                    Text("Study")
                 }
             TasksView()
                 .tag(2)
@@ -46,16 +46,10 @@ struct ContentView: View {
                     Image(uiImage: createTabIcon(systemName: "checkmark.square", isSelected: selectedTab == 2))
                     Text("Tasks")
                 }
-            CalendarView()
+            ProfileView()
                 .tag(3)
                 .tabItem {
-                    Image(uiImage: createTabIcon(systemName: "calendar", isSelected: selectedTab == 3))
-                    Text("Calendar")
-                }
-            ProfileView()
-                .tag(4)
-                .tabItem{
-                    Image(uiImage: createTabIcon(systemName: "person", isSelected: selectedTab == 4))
+                    Image(uiImage: createTabIcon(systemName: "person", isSelected: selectedTab == 3))
                     Text("Profile")
                 }
         }
