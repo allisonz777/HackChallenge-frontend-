@@ -39,7 +39,7 @@ enum BearLevel: Int, CaseIterable {
     case sleepy, awake, coffee, studying, graduate
 
     var minMinutes: Double { [0, 15, 30, 60, 120][rawValue] }
-    var imageName: String { ["bear-sleepy", "bear-awake", "bear-coffee", "bear-studying", "bear-grad"][rawValue] }
+    var imageName: String { ["sleepybear", "awakebear", "coffeebear", "computerbear", "graduatedbear"][rawValue] }
     var name: String { ["Sleepy", "Awake", "Coffee", "Study mode", "Graduate"][rawValue] }
     var title: String {
         ["Bear is sleepy", "Bear is awake", "Bear is on coffee", "Bear is in study mode", "Bear graduated!"][rawValue]
@@ -136,30 +136,36 @@ struct PomodoroView: View {
     // MARK: Layout
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            PomodoroStyle.background.ignoresSafeArea()
+        ZStack(alignment: .top) {
+            VStack(spacing: 40) {
+                ZStack {
+                    HStack {
+                        backButton
+                        Spacer()
+                    }
+                    .padding(.horizontal, 14)
 
-            VStack(spacing: 0) {
-                HStack {
-                    backButton
-                    Spacer()
+                    modeToggle
+                        .padding(.top, 15)
                 }
-                .padding(.horizontal, 14)
-
-                modeToggle
-                    .padding(.top, 9)
 
                 ring
-                    .frame(width: 330, height: 330)
+                    .frame(width: 250, height: 250)
 
                 controls
 
                 Spacer(minLength: 0)
             }
-            .padding(.top, 8)
-
-            bearSection
+            .padding(.top, -8)
+            
+            VStack(alignment: .leading) {
+                Spacer()
+                bearSection
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 35)
         }
+        .background(PomodoroStyle.background.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .onReceive(tick) { date in
@@ -312,8 +318,8 @@ struct PomodoroView: View {
             Image(level.imageName)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 213, height: 213)
-                .offset(x: 180, y: 73)
+                .frame(width: 213, height: 200)
+                .offset(x: 175, y: 25)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(level.title)
@@ -351,8 +357,7 @@ struct PomodoroView: View {
             .padding(.trailing, 4)
             .frame(width: 194, height: 113, alignment: .topLeading)
             .background(
-                UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 28,
-                                       bottomTrailingRadius: 0, topTrailingRadius: 28)
+                UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 28, bottomTrailingRadius: 0, topTrailingRadius: 28)
                     .fill(.white)
             )
         }

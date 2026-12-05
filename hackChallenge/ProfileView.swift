@@ -48,7 +48,7 @@ struct ProfileView: View {
         TrophyItem(title: "Night\nOwl", systemImage: "lock", numberText: nil, isUnlocked: false, isHighlighted: false, progress: nil)
     ]
     
-    private var todayIndex: Int {
+    var todayIndex: Int {
         (Calendar.current.component(.weekday, from: Date()) + 5) % 7
     }
     
