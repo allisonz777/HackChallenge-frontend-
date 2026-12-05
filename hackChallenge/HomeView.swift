@@ -9,47 +9,93 @@ import SwiftUI
 
 struct HomeView: View {
     
-    @State var goalHr = 1
-    @State var goalMin = 30
-    @State var hours = 1
-    @State var mins = 10
+    @State var goalHr = 0
+    @State var goalMin = 0
+    @State var hours = 0
+    @State var mins = 0
+    
+    @State private var weekCompleted = Array(repeating: false, count: 7)
+    @State private var todayIndex = 0
+    @State private var todayProgress = 0.0
+    
+    @State private var streakDays = 0
     
     private var progressValue: Double {
-            let currentTotal = Double(hours * 60 + mins)
-            let goalTotal = Double(goalHr * 60 + goalMin)
-            return goalTotal > 0 ? (currentTotal / goalTotal) : 0.0
+        let currentTotal = Double(hours * 60 + mins)
+        let goalTotal = Double(goalHr * 60 + goalMin)
+
+        return goalTotal > 0
+            ? min(1.0, currentTotal / goalTotal)
+            : 0.0
+    }
+    
+    private func loadToday() async {
+        do {
+            let userId = try await UserSession.ensureUserID()
+
+            let dashboard = try await APIService.shared.fetchDashboard(
+                userID: userId
+            )
+
+            hours = dashboard.studiedSeconds / 3600
+            mins = (dashboard.studiedSeconds % 3600) / 60
+
+            goalHr = dashboard.dailyGoalMinutes / 60
+            goalMin = dashboard.dailyGoalMinutes % 60
+
+            // Weekly check bar
+            weekCompleted = (0..<7).map {
+                $0 < dashboard.week.count
+                    ? dashboard.week[$0].studied
+                    : false
+            }
+
+            todayIndex = dashboard.week.firstIndex {
+                $0.date == dashboard.date
+            } ?? 0
+
+            let goalSeconds = Double(dashboard.dailyGoalMinutes * 60)
+            todayProgress = goalSeconds > 0
+                ? min(1, Double(dashboard.studiedSeconds) / goalSeconds)
+                : 0
+            
+            streakDays = dashboard.streakDays
+
+        } catch {
+            print("Failed to load dashboard:", error)
+        }
     }
     
     var body : some View {
         VStack {
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 45)
-                    .frame(maxWidth: .infinity, maxHeight: 395)
+                    .frame(maxWidth: .infinity, maxHeight: 450)
                     .foregroundColor(Color(UIColor.hack.red))
                     .ignoresSafeArea(edges: [.top, .horizontal])
-                Text("\(hours):\(mins)")
-                    .font(.system(size: 175, weight: .bold, design: .rounded))
+                Text(String(format: "%d:%02d", hours, mins))
+                    .font(.system(size: 160, weight: .bold, design: .rounded))
                     .foregroundColor(Color(UIColor(red: 190/255, green: 59/255, blue: 59/255, alpha: 1)))
-                    .padding(.leading, 30)
-                    .padding(.top, 130)
+                    .padding(.leading, 20)
+                    .padding(.top, 190)
                 VStack(alignment: .leading) {
                     Text("StudyBuddy")
                         .foregroundColor(.white)
                         .font(.system(size: 20, weight: .bold, design: .rounded))
-                        .padding(.bottom, 26)
+                        .padding(.bottom, 30)
                     Text(Date.now, style: .date)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(Color(UIColor.hack.gray))
                     Text("Time to")
                         .foregroundColor(.white)
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.system(size: 35, weight: .bold, design: .rounded))
                     Text("LOCK IN")
                         .foregroundColor(.white)
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .padding(.bottom, 25)
+                        .font(.system(size: 55, weight: .bold, design: .rounded))
+                        .padding(.bottom, 55)
                     Text("\(hours)H \(mins)m")
                         .foregroundColor(.white)
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.system(size: 50, weight: .bold, design: .rounded))
                     Text("of your \(goalHr)H \(goalMin)m goal")
                         .foregroundColor(.white)
                         .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -62,12 +108,40 @@ struct HomeView: View {
                     .resizable()
                     .frame(width: 144, height: 144)
                     .padding(.leading, 250)
-                    .padding(.top, 240)
+                    .padding(.top, 290)
             }
+            Text("This week")
+                .foregroundColor(.black)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .padding(.trailing, 245)
+            WeekCheckBar(
+                completed: weekCompleted,
+                todayIndex: todayIndex,
+                todayProgress: todayProgress
+            )
+            .padding(.horizontal, 30)
+            .padding(.top, 20)
+            HStack(spacing: 8) {
+                Image(systemName: "flame")
+                    .font(.system(size: 20, weight: .medium))
+
+                Text("\(streakDays)-day streak")
+                    .font(.system(size: 20, weight: .semibold))
+            }
+            .foregroundColor(Color(UIColor.hack.red))
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Color.white)
+            .clipShape(Capsule())
+            .padding(.top, 30)
+            .padding(.leading, 160)
+
             Spacer()
-//            WeekCheckBar(completed: weekCompleted, todayIndex: todayIndex)
         }
         .background(Color(UIColor.hack.background))
+        .task {
+            await loadToday()
+        }
     }
 }
 
