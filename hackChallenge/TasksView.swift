@@ -73,8 +73,7 @@ struct TasksView: View {
     @State private var tasks: [TaskItem] = []
     @State private var showingNewTask = false
 
-    let userId = 1
-    let baseURL = "http://127.0.0.1:8000"
+    let baseURL = AppConfig.baseURL
 
     private var progress: Double {
         tasks.isEmpty ? 0 : Double(tasks.filter(\.completed).count) / Double(tasks.count)
@@ -103,7 +102,9 @@ struct TasksView: View {
                                 .padding(.top, 8)
                         }
                         ForEach($tasks) { $task in
-                            TaskRow(task: $task)
+                            TaskRow(task: $task) { done in
+                                Task { await updateCompleted(id: task.id, completed: done) }
+                            }
                         }
                     }
                     .padding(.horizontal, 35)
@@ -134,6 +135,26 @@ struct TasksView: View {
         }
         .animation(.easeOut(duration: 0.2), value: showingNewTask)
         .task { await getTasks() }
+    }
+    // POST /api/users/{u}/tasks/{t}/   {"completed": true}
+    func updateCompleted(id: Int, completed: Bool) async {
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/\(id)/") else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        do {
+            request.httpBody = try JSONSerialization.data(withJSONObject: ["completed": completed])
+            let (_, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                print("Task update failed:", response)
+                await getTasks()      // put the checkmark back to what the server has
+                return
+            }
+        } catch {
+            print("Task update failed:", error)
+            await getTasks()
+        }
     }
 
     // "Today's", "To-Do-List", button on the right
@@ -197,9 +218,12 @@ struct TasksView: View {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         do {
             request.httpBody = try JSONEncoder().encode(NewTask(title: title, dueAt: due.formatted(.iso8601)))
-            let (data, _) = try await URLSession.shared.data(for: request)
-            let created = try JSONDecoder().decode(TaskItem.self, from: data)
-            tasks.append(created)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                print("POST failed:", String(data: data, encoding: .utf8) ?? "")   // shows the server's error message
+                return false
+            }
+            await getTasks()
             return true
         } catch {
             print("POST failed:", error)
@@ -212,12 +236,14 @@ struct TasksView: View {
 
 struct TaskRow: View {
     @Binding var task: TaskItem
+    var onToggle: (Bool) -> Void = { _ in }
 
     var body: some View {
         HStack(alignment: .top, spacing: 26) {
             VStack(spacing: 4) {
                 Button {
                     task.completed.toggle()
+                    onToggle(task.completed)
                 } label: {
                     ZStack {
                         if task.completed {
@@ -348,6 +374,6 @@ struct NewTaskCard: View {
 }
 
 #Preview {
-    TasksView()
+    ContentView()
 }
 
