@@ -105,6 +105,14 @@ struct TasksView: View {
                             TaskRow(task: $task) { done in
                                 Task { await updateCompleted(id: task.id, completed: done) }
                             }
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    let id = task.id
+                                    Task { await deleteTask(id: id) }
+                                } label: {
+                                    Label("Delete task", systemImage: "trash")
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, 35)
@@ -228,6 +236,29 @@ struct TasksView: View {
         } catch {
             print("POST failed:", error)
             return false
+        }
+    }
+    
+    func deleteTask(id: Int) async {
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/\(id)/")
+        else { return }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+
+            guard let http = response as? HTTPURLResponse,
+                  (200..<300).contains(http.statusCode) else {
+                print("DELETE failed:", response)
+                return
+            }
+
+            await getTasks()
+        } catch {
+            print("DELETE failed:", error)
         }
     }
 }

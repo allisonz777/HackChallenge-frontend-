@@ -19,6 +19,8 @@ struct HomeView: View {
     @State private var todayProgress = 0.0
     
     @State private var streakDays = 0
+    @State private var completedTasks = 0
+    @State private var totalTasks = 0
     
     private var progressValue: Double {
         let currentTotal = Double(hours * 60 + mins)
@@ -66,6 +68,25 @@ struct HomeView: View {
         }
     }
     
+    private func loadTasks() async {
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(AppConfig.baseURL)/api/users/\(userId)/tasks/")
+        else { return }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let tasks = try JSONDecoder().decode(
+                TasksResponse.self, from: data
+            ).tasks
+
+            totalTasks = tasks.count
+            completedTasks = tasks.filter(\.completed).count
+
+        } catch {
+            print("Failed to load tasks:", error)
+        }
+    }
+    
     var body : some View {
         VStack {
             ZStack(alignment: .topLeading) {
@@ -74,7 +95,7 @@ struct HomeView: View {
                     .foregroundColor(Color(UIColor.hack.red))
                     .ignoresSafeArea(edges: [.top, .horizontal])
                 Text(String(format: "%d:%02d", hours, mins))
-                    .font(.system(size: 160, weight: .bold, design: .rounded))
+                    .font(.system(size: 165, weight: .bold, design: .rounded))
                     .foregroundColor(Color(UIColor(red: 190/255, green: 59/255, blue: 59/255, alpha: 1)))
                     .padding(.leading, 20)
                     .padding(.top, 190)
@@ -92,7 +113,7 @@ struct HomeView: View {
                     Text("LOCK IN")
                         .foregroundColor(.white)
                         .font(.system(size: 55, weight: .bold, design: .rounded))
-                        .padding(.bottom, 55)
+                        .padding(.bottom, 45)
                     Text("\(hours)H \(mins)m")
                         .foregroundColor(.white)
                         .font(.system(size: 50, weight: .bold, design: .rounded))
@@ -102,11 +123,11 @@ struct HomeView: View {
                     ProgressView(value: progressValue)
                         .tint(.white)
                 }
-                .padding(.leading, 30)
-                .padding(.trailing, 150)
+                .padding(.leading, 40)
+                .padding(.trailing, 160)
                 Image("computerbear")
                     .resizable()
-                    .frame(width: 144, height: 144)
+                    .frame(width: 170, height: 170)
                     .padding(.leading, 250)
                     .padding(.top, 290)
             }
@@ -121,26 +142,40 @@ struct HomeView: View {
             )
             .padding(.horizontal, 30)
             .padding(.top, 20)
-            HStack(spacing: 8) {
-                Image(systemName: "flame")
-                    .font(.system(size: 20, weight: .medium))
+            HStack {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.square")
+                        .font(.system(size: 20, weight: .medium))
 
-                Text("\(streakDays)-day streak")
-                    .font(.system(size: 20, weight: .semibold))
+                    Text("\(completedTasks) tasks complete")
+                        .font(.system(size: 20, weight: .semibold))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Color(UIColor.hack.red))
+                .clipShape(Capsule())
+                .padding(.trailing, 40)
+                HStack(spacing: 8) {
+                    Image(systemName: "flame")
+                        .font(.system(size: 20, weight: .medium))
+
+                    Text("\(streakDays)")
+                        .font(.system(size: 20, weight: .semibold))
+                }
+                .foregroundColor(Color(UIColor.hack.red))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Color.white)
+                .clipShape(Capsule())
             }
-            .foregroundColor(Color(UIColor.hack.red))
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
-            .background(Color.white)
-            .clipShape(Capsule())
-            .padding(.top, 30)
-            .padding(.leading, 160)
-
+            .padding(.top, 20)
             Spacer()
         }
         .background(Color(UIColor.hack.background))
         .task {
             await loadToday()
+            await loadTasks()
         }
     }
 }
