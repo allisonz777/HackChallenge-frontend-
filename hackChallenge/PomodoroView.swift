@@ -93,7 +93,6 @@ struct PomodoroView: View {
     @State private var showLevels = false
     @Namespace private var toggleSpace
 
-    let userId = 1
     let baseURL = AppConfig.baseURL
 
     private let maxMinutes = 120                      // a full lap of the ring
