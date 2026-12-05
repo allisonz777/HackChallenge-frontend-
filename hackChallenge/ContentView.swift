@@ -28,7 +28,7 @@ struct ContentView: View {
     
     var body: some View {
         TabView (selection: $selectedTab) {
-            Text("Study Buddy")
+            HomeView()
                 .tag(0)
                 .tabItem{
                     Image(uiImage: createTabIcon(systemName: "house", isSelected: selectedTab == 0))
