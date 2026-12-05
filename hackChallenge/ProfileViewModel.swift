@@ -4,6 +4,7 @@
 //
 //  Created by Ashley Lin on 12/5/26.
 //
+
 import SwiftUI
 import Combine
 
@@ -22,14 +23,9 @@ final class ProfileViewModel: ObservableObject {
 
     private var savedGoalMinutes = 60
     private let api = APIService.shared
-    private let userIDKey = "studybuddy.userID"
 
-    // The server gives us an ID when we create a user; we save it on the phone
-    // so we reuse the same user every launch.
-    private var storedUserID: Int? {
-        let id = UserDefaults.standard.integer(forKey: userIDKey)   // 0 if missing
-        return id > 0 ? id : nil
-    }
+    // The user ID is shared with the other screens through UserSession.
+    private var storedUserID: Int? { UserSession.storedUserID }
 
     // MARK: Loading
 
@@ -44,7 +40,7 @@ final class ProfileViewModel: ObservableObject {
                   dashboard: try await dashboard)
         } catch APIError.server(let status, _) where status == 404 && retryIfUserMissing {
             // saved user no longer exists on the server (e.g. DB was reset): make a new one
-            UserDefaults.standard.removeObject(forKey: userIDKey)
+            UserSession.clear()
             await load(retryIfUserMissing: false)
         } catch {
             errorMessage = error.localizedDescription
@@ -52,11 +48,7 @@ final class ProfileViewModel: ObservableObject {
     }
 
     private func ensureUser() async throws -> Int {
-        if let id = storedUserID { return id }
-        // TODO: ask for the real name (onboarding) instead of "Guest"
-        let profile = try await api.createUser(name: "Guest")
-        UserDefaults.standard.set(profile.id, forKey: userIDKey)
-        return profile.id
+        try await UserSession.ensureUserID()
     }
 
     private func apply(profile: Profile, dashboard: Dashboard) {

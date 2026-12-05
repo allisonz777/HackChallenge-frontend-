@@ -25,9 +25,8 @@ private struct ErrorBody: Decodable { let error: String }
 final class APIService {
     static let shared = APIService()
 
-    // Deployed server. For local dev in the simulator use "http://127.0.0.1:8000"
-    // (a real phone can't reach 127.0.0.1 -- that would be the phone itself).
-    private let baseURL = "http://136.65.170.155:8000"
+    // The URL lives in AppConfig.swift so every screen uses the same one.
+    private let baseURL = AppConfig.baseURL
 
     private let decoder: JSONDecoder = {
         let d = JSONDecoder()

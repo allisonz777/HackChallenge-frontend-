@@ -162,6 +162,7 @@ struct ProfileView: View {
  
                 Spacer()
  
+                
                 if isEditingGoal {
                     // - [ 3 ] + hr/day   (30 min steps)
                     HStack(spacing: 10) {

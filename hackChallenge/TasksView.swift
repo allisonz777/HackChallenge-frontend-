@@ -178,7 +178,8 @@ struct TasksView: View {
 
     // GET /api/users/1/tasks/
     func getTasks() async {
-        guard let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/") else { return }
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/") else { return }
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             tasks = try JSONDecoder().decode(TasksResponse.self, from: data).tasks
@@ -189,7 +190,8 @@ struct TasksView: View {
 
     // POST /api/users/1/tasks/
     func addTask(title: String, due: Date) async -> Bool {
-        guard let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/") else { return false }
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/tasks/") else { return false }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
