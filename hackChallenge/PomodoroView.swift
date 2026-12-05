@@ -94,7 +94,7 @@ struct PomodoroView: View {
     @Namespace private var toggleSpace
 
     let userId = 1
-    let baseURL = "http://127.0.0.1:8000"
+    let baseURL = "http://136.65.170.155:8000"
 
     private let maxMinutes = 120                      // a full lap of the ring
     private let ringSize: CGFloat = 295
@@ -385,6 +385,8 @@ struct PomodoroView: View {
 
     /// Stops, resets, and saves whatever was studied.
     private func finish() {
+        now = Date()
+        
         let studied = mode == .timer ? min(elapsed, Double(setMinutes * 60)) : elapsed
         let seconds = Int(studied)
         let sessionMode = mode
