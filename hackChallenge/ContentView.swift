@@ -11,7 +11,7 @@ struct ContentView: View {
     
     @State private var selectedTab: Int = 0
     
-    let unselectedColor = UIColor.hack.pink // Must be a UIColor
+    let unselectedColor = UIColor(red: 232/255, green: 116/255, blue: 116/255, alpha: 1) // Must be a UIColor
     let selectedColor = Color(red: 0.8196, green: 0.0667, blue: 0.0667)
     
     init() {
