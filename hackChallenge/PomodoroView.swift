@@ -94,7 +94,7 @@ struct PomodoroView: View {
     @Namespace private var toggleSpace
 
     let userId = 1
-    let baseURL = "http://136.65.170.155:8000"
+    let baseURL = AppConfig.baseURL
 
     private let maxMinutes = 120                      // a full lap of the ring
     private let ringSize: CGFloat = 295
@@ -416,7 +416,8 @@ struct PomodoroView: View {
 
     // GET /api/users/1/dashboard/
     func loadToday() async {
-        guard let url = URL(string: "\(baseURL)/api/users/\(userId)/dashboard/") else { return }
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/dashboard/") else { return }
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             todaySeconds = Double(try JSONDecoder().decode(DashboardResponse.self, from: data).studiedSeconds)
@@ -427,7 +428,8 @@ struct PomodoroView: View {
 
     // POST /api/users/1/sessions/
     func saveSession(seconds: Int, mode: Mode) async -> Bool {
-        guard let url = URL(string: "\(baseURL)/api/users/\(userId)/sessions/") else { return false }
+        guard let userId = try? await UserSession.ensureUserID(),
+              let url = URL(string: "\(baseURL)/api/users/\(userId)/sessions/") else { return false }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
