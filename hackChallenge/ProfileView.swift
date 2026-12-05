@@ -41,17 +41,7 @@ struct ProfileView: View {
         TrophyItem(title: "Early\nBird", systemImage: "lock", numberText: nil, isUnlocked: false, isHighlighted: false, progress: nil),
         TrophyItem(title: "Night\nOwl", systemImage: "lock", numberText: nil, isUnlocked: false, isHighlighted: false, progress: nil)
     ]
-<<<<<<< HEAD
- 
-    var body: some View {
-=======
-    
-    var todayIndex: Int {
-        (Calendar.current.component(.weekday, from: Date()) + 5) % 7
-    }
-    
-    var body : some View {
->>>>>>> fc56d2a73428b61647d010c661673536bcf641ef
+    var body: some View{
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 24) {
                 header
