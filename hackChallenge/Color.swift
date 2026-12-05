@@ -13,6 +13,8 @@ extension UIColor {
 
     struct Hack {
         let pink = UIColor(red: 247/255, green: 121/255, blue: 121/255, alpha: 1)
+        let red = UIColor(red: 179/255, green: 27/255, blue: 27/255, alpha: 1)
+        let background = UIColor(red: 246/255, green: 241/255, blue: 233/255, alpha: 1)
     }
 
 }

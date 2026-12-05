@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var selectedTab: Int = 0
     
     let unselectedColor = UIColor.hack.pink // Must be a UIColor
-    let selectedColor = Color(red: 0.8196, green: 0.1294, blue: 0.1294)
+    let selectedColor = Color(red: 0.8196, green: 0.0667, blue: 0.0667)
     
     init() {
         let appearance = UITabBarAppearance()
